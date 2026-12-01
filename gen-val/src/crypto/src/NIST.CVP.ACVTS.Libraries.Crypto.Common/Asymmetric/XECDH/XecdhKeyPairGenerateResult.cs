@@ -1,4 +1,4 @@
-﻿namespace NIST.CVP.ACVTS.Libraries.Crypto.Common.Asymmetric.XECDH
+namespace NIST.CVP.ACVTS.Libraries.Crypto.Common.Asymmetric.XECDH
 {
     public class XecdhKeyPairGenerateResult : ICryptoResult
     {

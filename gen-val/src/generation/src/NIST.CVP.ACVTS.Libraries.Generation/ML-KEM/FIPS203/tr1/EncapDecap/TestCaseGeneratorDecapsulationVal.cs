@@ -9,16 +9,22 @@ using NLog;
 
 namespace NIST.CVP.ACVTS.Libraries.Generation.ML_KEM.FIPS203.tr1.EncapDecap;
 
-public class TestCaseGeneratorDecapsulationVal : ITestCaseGeneratorAsync<TestGroup, TestCase>
+public class TestCaseGeneratorDecapsulationVal : ITestCaseGeneratorWithPrep<TestGroup, TestCase>
 {
     private readonly IOracle _oracle;
     
-    // Set up to use 5 of each possible disposition
-    public int NumberOfTestCasesToGenerate => 10;
+    // Set up to use 5 of each possible disposition, and 2 of a more challenging one
+    public int NumberOfTestCasesToGenerate { get; private set; }
 
     public TestCaseGeneratorDecapsulationVal(IOracle oracle)
     {
         _oracle = oracle;
+    }
+
+    public GenerateResponse PrepareGenerator(TestGroup group, bool isSample)
+    {
+        NumberOfTestCasesToGenerate = group.DecapsulationExpectationProvider.ExpectationCount;
+        return new GenerateResponse();
     }
 
     public async Task<TestCaseGenerateResponse<TestGroup, TestCase>> GenerateAsync(TestGroup group, bool isSample, int caseNo = -1)
@@ -60,6 +66,7 @@ public class TestCaseGeneratorDecapsulationVal : ITestCaseGeneratorAsync<TestGro
             testCase.Reason = EnumHelpers.GetEnumDescriptionFromEnum(param.Disposition); 
             testCase.SharedKey = result.SharedKey;
             testCase.Ciphertext = result.Ciphertext;
+            testCase.DecapsulationKey = result.DecapsulationKey;    // Might be overwritten by the grain depending on the disposition, or might be the same as from param
 
             return new TestCaseGenerateResponse<TestGroup, TestCase>(testCase);
         }

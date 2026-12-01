@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ShaWrapper;
 using NIST.CVP.ACVTS.Libraries.Crypto.SHA.NativeFastSha;
 using NIST.CVP.ACVTS.Libraries.Math;
@@ -140,12 +142,12 @@ public class NativeShakeTests
 
         shake.Init();
         shake.Absorb(messageBs.ToBytes(), messageBs.BitLength);
-            
-        for (var i = 8; i <= fullExpected.BitLength; i += 8)
+
+        var digest = new byte[1];
+        for (var i = 0; i < fullExpected.BitLength; i += 8)
         {
-            var digest = new byte[i / 8];
-            shake.Squeeze(digest, i);
-            Assert.That(digest, Is.EqualTo(fullExpected.ToBytes()[..(i / 8)]), $"{i}");
+            shake.Squeeze(digest, 8);
+            Assert.That(digest[0], Is.EqualTo(fullExpected.ToBytes()[i / 8]), $"Byte Index: {i/8}");
         }
     }
 }

@@ -1,0 +1,40 @@
+{
+  "vsId": 0,
+  "algorithm": "xofDRBG",
+  "mode": "SHAKE-256",
+  "revision": "SP800-90Ar2",
+  "isSample": false,
+  "conformances": [],
+  "reseed": [
+    true,
+    false
+  ],
+  "entropyInputLen": [
+    {
+      "min": 128,
+      "max": 4096,
+      "increment": 8
+    }
+  ],
+  "persoStringLen": [
+    {
+      "min": 0,
+      "max": 672,
+      "increment": 8
+    }
+  ],
+  "additionalInputLen": [
+    {
+      "min": 0,
+      "max": 672,
+      "increment": 8
+    }
+  ],
+  "returnedBitsLen": [
+    {
+      "min": 0,
+      "max": 2048,
+      "increment": 8
+    }
+  ]
+}

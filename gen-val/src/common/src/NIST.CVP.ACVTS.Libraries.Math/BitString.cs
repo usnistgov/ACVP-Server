@@ -668,9 +668,23 @@ namespace NIST.CVP.ACVTS.Libraries.Math
             get { return _bits; }
         }
 
+        /// <summary>
+        /// Return the exact number of bits
+        /// </summary>
         public int BitLength
         {
             get { return _bits.Length; }
+        }
+
+        /// <summary>
+        /// Return the number of bytes required to represent the bitstring
+        /// </summary>
+        public int ByteLength
+        {
+            get
+            {
+                return (BitLength + 7) >> 3;
+            }
         }
 
         /// <summary>

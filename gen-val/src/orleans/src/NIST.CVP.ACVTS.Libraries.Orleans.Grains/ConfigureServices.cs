@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
@@ -28,6 +28,8 @@ using NIST.CVP.ACVTS.Libraries.Crypto.Common.Asymmetric.RSA.Signatures;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG.ConditioningComponents;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.cSHAKE;
+using NIST.CVP.ACVTS.Libraries.Orleans.Grains.Interfaces.Drbg;
+using NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ParallelHash;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.TupleHash;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.KAS;
@@ -296,6 +298,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains
 
             svc.AddTransient<ISignatureBuilder, SignatureBuilder>();
             svc.AddSingleton<IPaddingFactory, PaddingFactory>();
+            svc.AddSingleton<IXofDrbgObserverGrain, OracleObserverXofDrbgGrain>();
             svc.AddSingleton<IShaFactory, NativeShaFactory>();
 
             svc.AddSingleton<IPQGeneratorValidatorFactory, PQGeneratorValidatorFactory>();

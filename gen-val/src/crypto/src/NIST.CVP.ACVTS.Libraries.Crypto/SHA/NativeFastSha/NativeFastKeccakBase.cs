@@ -15,7 +15,6 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.SHA.NativeFastSha
         };
 
         private readonly ulong[] _state = new ulong[25];
-        private readonly ulong[] _absorbedState = new ulong[25];
         private readonly byte[] _dataQueue = new byte[192];
         private int _rate, _bitsInQueue, _fixedOutputLength;
         protected bool Squeezing;
@@ -198,9 +197,6 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.SHA.NativeFastSha
             if (!Squeezing)
             {
                 PadAndSwitchToSqueezingPhase();
-                
-                // Need to save the absorbed state if we want to squeeze multiple times
-                Array.Copy(_state, _absorbedState, 25);
             }
 
             if ((outputBitLength & 7L) != 0L)
@@ -209,9 +205,6 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.SHA.NativeFastSha
             }
 
             long i = 0;
-            _bitsInQueue = 0;
-            Array.Copy(_absorbedState, _state, 25);
-            
             while (i < outputBitLength)
             {
                 if (_bitsInQueue == 0)

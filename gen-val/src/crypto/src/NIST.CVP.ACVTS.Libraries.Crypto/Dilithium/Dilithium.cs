@@ -986,7 +986,6 @@ public class Dilithium : ExternalSignatureBase, IMLDSA
     {
         var c = new int[256];
         var samplingBytes = new byte[8];
-        var k = 8;
 
         _h.Init();
         _h.Absorb(rho, rho.Length * 8);
@@ -995,16 +994,13 @@ public class Dilithium : ExternalSignatureBase, IMLDSA
         
         for (var i = 256 - _param.Tau; i < 256; i++)
         {
-            byte[] candidateBytes;
-
+            var candidateBytes = new byte[1];
             do
             {
-                k++;
-                candidateBytes = new byte[k];
-                _h.Squeeze(candidateBytes, k * 8);
-            } while (candidateBytes[k - 1] > i);
+                _h.Squeeze(candidateBytes, 8);
+            } while (candidateBytes[0] > i);
             
-            var j = candidateBytes[k - 1];
+            var j = candidateBytes[0];
             c[i] = c[j];
             c[j] = samplingBits[i + _param.Tau - 256] ? -1 : 1;
         }
@@ -1020,7 +1016,6 @@ public class Dilithium : ExternalSignatureBase, IMLDSA
     public int[] RejNTTPoly(BitArray rho)
     {
         var j = 0;
-        var c = 0;
         var aHat = new int[256];
         var rhoBytes = BitsToBytes(rho);
 
@@ -1029,11 +1024,10 @@ public class Dilithium : ExternalSignatureBase, IMLDSA
         
         do
         {
-            var candidateBytes = new byte[c + 3];
-            _h128.Squeeze(candidateBytes, (c + 3) * 8);
+            var candidateBytes = new byte[3];
+            _h128.Squeeze(candidateBytes, 3 * 8);
             
-            var retVal = CoeffFromThreeBytes(candidateBytes[c], candidateBytes[c + 1], candidateBytes[c + 2]);
-            c += 3;
+            var retVal = CoeffFromThreeBytes(candidateBytes[0], candidateBytes[1], candidateBytes[2]);
             
             if (retVal != null)
             {
@@ -1055,7 +1049,6 @@ public class Dilithium : ExternalSignatureBase, IMLDSA
     {
         var j = 0;
         var c = 0;
-        var squeezeFactor = 1;
         var rhoBytes = BitsToBytes(rho);
         var zCandidates = new byte[256];
         var a = new int[256];
@@ -1063,18 +1056,15 @@ public class Dilithium : ExternalSignatureBase, IMLDSA
         _h.Init();
         _h.Absorb(rhoBytes, 528);
         _h.Squeeze(zCandidates, 256 * 8);
-        
+
+        var tempZ = new byte[256];
         do
         {
             // If we miss enough checks, we need to squeeze more bits, more efficient to do in a batch than per-byte
             if (c == 256)
             {
                 c = 0;
-                squeezeFactor++;
-                var tempZ = new byte[256 * squeezeFactor];
-                
-                _h.Squeeze(tempZ, 256 * 8 * squeezeFactor);
-                zCandidates = tempZ[(256 * (squeezeFactor - 1))..];
+                _h.Squeeze(zCandidates, 256 * 8);
             }
             
             var z = zCandidates[c];

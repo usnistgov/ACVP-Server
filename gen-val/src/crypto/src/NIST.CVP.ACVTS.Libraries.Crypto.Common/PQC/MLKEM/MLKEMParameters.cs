@@ -23,8 +23,9 @@ public class MLKEMParameters
     
     /// <summary>
     /// Distribution for generating vectors. Valid values are 3, 2, 2.
+    /// Set used for KeyManipulator
     /// </summary>
-    public int Eta1 { get; }
+    public int Eta1 { get; set; }
     
     /// <summary>
     /// Distribution for generating vectors. Only valid value is 2.

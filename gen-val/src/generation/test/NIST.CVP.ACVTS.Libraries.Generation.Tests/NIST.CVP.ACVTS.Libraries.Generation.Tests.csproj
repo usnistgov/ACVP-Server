@@ -43,7 +43,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="DRBG\SP800_90Ar2\" />
     <Folder Include="KAS\KDA\TwoStep" />
+    <Folder Include="X-WING\v1_0\KeyGen\" />
   </ItemGroup>
 
 </Project>

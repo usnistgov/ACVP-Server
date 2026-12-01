@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using NIST.CVP.ACVTS.Libraries.Common.ExtensionMethods;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.MLKEM.Dispositions;
 using NIST.CVP.ACVTS.Libraries.Generation.Core;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.DispositionTypes;
 

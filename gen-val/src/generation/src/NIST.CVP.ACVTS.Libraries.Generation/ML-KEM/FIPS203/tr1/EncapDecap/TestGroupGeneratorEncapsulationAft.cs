@@ -11,18 +11,14 @@ public class TestGroupGeneratorEncapsulationAft : ITestGroupGeneratorAsync<Param
     public Task<List<TestGroup>> BuildTestGroupsAsync(Parameters parameters)
     {
         var testGroups = new List<TestGroup>();
-        
         foreach (var parameterSet in parameters.ParameterSets.Distinct())
         {
-            if (parameters.Functions.Contains(MLKEMFunction.Encapsulation))
+            testGroups.Add(new TestGroup
             {
-                testGroups.Add(new TestGroup
-                {
-                    TestType = "AFT",
-                    Function = MLKEMFunction.Encapsulation,
-                    ParameterSet = parameterSet
-                });    
-            }
+                TestType = "AFT",
+                Function = MLKEMFunction.Encapsulation,
+                ParameterSet = parameterSet
+            });    
         }
 
         return Task.FromResult(testGroups);

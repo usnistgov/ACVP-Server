@@ -54,6 +54,13 @@ public class XmssTests
     [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_256s, "8606FA554C1E1CD578CC676B76CF2B567652B41376E1614143521C85D83ED8C6")]  // hPrime = 8
     [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_256f, "DB971CB89C00E021AEC9D3B852A145091A5DBD8C8610B58B5116B396AF4C97EA")] // hPrime = 4
     [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_256f, "C65C121C1B844194A9B7932C4C8D5AD9E90EAE2D7C3ADFBA77472C0BBE2341D9")] // hPrime = 4
+    // SP 800-230 parameter sets...
+/*    [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_128_24, "85FA0C64C94D0C39B2CF9797AA12C21F")]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_128_24, "E8BEABAE9F4F40E9D25411E80D74640F")]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_192_24, "A7AF49168A61130BF0830C9B282B5AEBAE9BCB344D7BA3F1")]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_192_24, "D6CD26606B13109F2C8C4AF72858F0CC042E44D53810EBF2")]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_256_24, "601BFC00C5F985A59C1D95BE3AA3B3E909F32204C601D1F3CD1DACEE291A526E")]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_256_24, "39DF5B282EE1870DEBF2FC245850FABF5356A1B033E6D3BC25A808CFCEF5CAD9")] */
     public void ShouldXmssNodeKat(SlhdsaParameterSet slhdsaParameterSet, string expected)
     {
         // grab all the values associated w/ the selected parameter set
@@ -75,6 +82,7 @@ public class XmssTests
         var xmssNode = _subject.XmssNode(skSeed, pkSeed, 0, slhdsaParameterSetAttributes.HPrime, adrs,
             slhdsaParameterSetAttributes);
         
+//        Console.Write($"XMSS Node: {new BitString(xmssNode).ToHex()}\n");
         Assert.That(new BitString(xmssNode).ToHex(), Is.EqualTo(new BitString(expected).ToHex()));
     }
 
@@ -91,6 +99,13 @@ public class XmssTests
     [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_256s, 255)] // hPrime = 8
     [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_256f, 0)] // hPrime = 4
     [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_256f, 15)] // hPrime = 4
+    // SP 800-230 parameter sets...
+/*    [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_128_24, 10)]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_128_24, 220)]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_192_24, 1)]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_192_24, 12)]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHA2_256_24, 10)]
+    [TestCase(SlhdsaParameterSet.SLH_DSA_SHAKE_256_24, 32)] */
     public void ShouldSignAndVerifySuccessfully(SlhdsaParameterSet slhdsaParameterSet, int idx)
     {
         // grab all the values associated w/ the selected parameter set

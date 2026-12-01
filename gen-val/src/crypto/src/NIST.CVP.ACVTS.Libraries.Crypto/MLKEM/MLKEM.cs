@@ -218,7 +218,7 @@ public class MLKEM : IMLKEM
         
         _shake256.Init();
         _shake256.Update(s, s.Length * 8);
-        _shake256.Update(new [] { b }, 8);
+        _shake256.Update([b], 8);
         _shake256.Final(result, result.Length * 8);
 
         return result;
@@ -354,19 +354,24 @@ public class MLKEM : IMLKEM
 
         for (int i = 0; i < d; i++)
         {
+            var zi = z[i]; // Prevents value destruction
             for (int j = 0; j < 8; j++)
             {
-                y[8 * i + j] = z[i] % 2 == 1;
-                z[i] /= 2;
+                y[(i * 8) + j] = (zi & 1) == 1;
+                zi >>= 1;
             }
         }
 
         return y;
     }
 
+    // Aggressive optimization to avoid calling a Math.Round function
+    // Round in the standard wants 2.5 to round up to 3, but coded Round functions will round to the nearest even integer. This has no impact on Compress because no valid value can lead to a .5 when divided by Q. 
+    // This does impact Decompress which is used immediately in decapsulation. 
+    // Very high chance (>98%) that one coefficient in c2 is an integer that leads to a different value when rounded. This is covered by just running decapsulation 2-5 times on random data. 
     public int Compress(int d, int x)
     {
-        return ((x * d.Exp2() + (Param.Q / 2)) / Param.Q);
+        return ((x * d.Exp2() + (Param.Q / 2)) / Param.Q) % d.Exp2();
     }
 
     public int Decompress(int d, int y)
@@ -434,7 +439,6 @@ public class MLKEM : IMLKEM
         var j = 0;
         var aHat = new int[256];
         var B = new byte[168];
-        var squeezeFactor = 1;
         
         _shake128.Init();
         _shake128.Absorb(seed, 256);
@@ -445,10 +449,7 @@ public class MLKEM : IMLKEM
         {
             if (i == 168)
             {
-                squeezeFactor++;
-                var output = new byte[168 * squeezeFactor];
-                _shake128.Squeeze(output, 168 * 8 * squeezeFactor);
-                Array.Copy(output, 168 * (squeezeFactor - 1), B, 0, 168);
+                _shake128.Squeeze(B, 168 * 8);
                 i = 0;
             }
             
@@ -778,10 +779,9 @@ public class MLKEM : IMLKEM
         }
         
         // Console.WriteLine("sHat: " + IntermediateValueHelper.Print2dArray(sHat));
-
+        
         var w = ArraySubtract(v, NTTInverse(VectorTransposeMultiply(sHat, u.Select(NTT).ToArray())));
         // Console.WriteLine("w: " + IntermediateValueHelper.PrintArray(w));
-        
         var m = ByteEncode(1, w.Select(val => Compress(1, val)).ToArray());
         return m;
     }
@@ -811,7 +811,7 @@ public class MLKEM : IMLKEM
         return _zeta[zetaIndex];
     }
 
-    private int[] VectorTransposeMultiply(int[][] a, int[][] b)
+    public int[] VectorTransposeMultiply(int[][] a, int[][] b)
     {
         var product = new int[256];
         for (var i = 0; i < a.Length; i++)
@@ -826,7 +826,7 @@ public class MLKEM : IMLKEM
         return product;
     }
     
-    private int[][] MatrixMultiply(int[][][] a, int[][] b)
+    public int[][] MatrixMultiply(int[][][] a, int[][] b)
     {
         // No bounds checking is done to ensure that the proper sized matrices are used
         var aRows = a.Length;
@@ -851,7 +851,7 @@ public class MLKEM : IMLKEM
         return product;
     }
 
-    private int[] ArrayAdd(int[] a, int[] b)
+    public int[] ArrayAdd(int[] a, int[] b)
     {
         var sum = new int[a.Length];
         for (var i = 0; i < a.Length; i++)
@@ -862,7 +862,7 @@ public class MLKEM : IMLKEM
         return sum;
     }
     
-    private int[] ArraySubtract(int[] a, int[] b)
+    public int[] ArraySubtract(int[] a, int[] b)
     {
         var sum = new int[a.Length];
         for (var i = 0; i < a.Length; i++)
@@ -873,7 +873,7 @@ public class MLKEM : IMLKEM
         return sum;
     }
     
-    private int[][] MatrixAdd(int[][] a, int[][] b)
+    public int[][] MatrixAdd(int[][] a, int[][] b)
     {
         var rows = a.Length;
         var cols = a[0].Length;
@@ -892,7 +892,7 @@ public class MLKEM : IMLKEM
         return sum;
     }
 
-    private int[][][] MatrixTranspose(int[][][] a)
+    public int[][][] MatrixTranspose(int[][][] a)
     {
         var rows = a.Length;
         var cols = a[0].Length;

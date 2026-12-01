@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using NIST.CVP.ACVTS.Libraries.Common;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ShaWrapper;
 using NIST.CVP.ACVTS.Libraries.Crypto.MLKEM;
+using NIST.CVP.ACVTS.Libraries.Crypto.MLKEM.Manipulators;
 using NIST.CVP.ACVTS.Libraries.Math;
 using NIST.CVP.ACVTS.Libraries.Math.Entropy;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.DispositionTypes;
@@ -39,13 +40,13 @@ public class OracleObserverMLKEMEncapKeyCheckCaseGrain : ObservableOracleGrainBa
 
     protected override async Task DoWorkAsync()
     {
-        var mlkemFactory = new MLKEMFactory(_shaFactory);
-        var mlkem = mlkemFactory.GetMlkem(_param.ParameterSet);
+        var kyberFactory = new MLKEMFactory(_shaFactory);
+        var kyber = kyberFactory.GetMlkem(_param.ParameterSet);
 
         var seedZ = _entropyProvider.GetEntropy(256).ToBytes(); // 32 bytes
         var seedD = _entropyProvider.GetEntropy(256).ToBytes(); // 32 bytes
 
-        (byte[] ek, byte[] dk) key = mlkem.GenerateKey(seedZ, seedD);
+        (byte[] ek, byte[] dk) key = kyber.GenerateKey(seedZ, seedD);
 
         switch (_param.EncapDisposition)
         {
@@ -55,7 +56,7 @@ public class OracleObserverMLKEMEncapKeyCheckCaseGrain : ObservableOracleGrainBa
             
             case MLKEMEncapsulationKeyDisposition.ValuesTooLarge:
                 // Modify the values in ek to be larger than q
-                key.ek = new BadEncapsulationKeyManipulator(mlkem as MLKEM).ManipulateEncapsulationKey(key.ek);
+                key.ek = new ModulusFailEncapsulationKeyManipulator(kyber as MLKEM).ManipulateEncapsulationKey(key.ek);
                 break;
             
             default:

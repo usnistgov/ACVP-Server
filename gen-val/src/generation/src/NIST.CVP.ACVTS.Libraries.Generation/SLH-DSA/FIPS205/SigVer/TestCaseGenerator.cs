@@ -4,10 +4,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ShaWrapper.Enums;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.Enums;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.SLH_DSA.Helpers;
 using NIST.CVP.ACVTS.Libraries.Generation.Core;
 using NIST.CVP.ACVTS.Libraries.Generation.Core.Async;
 using NIST.CVP.ACVTS.Libraries.Math;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.DispositionTypes;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.SLH_DSA;
 using NLog;
 
@@ -57,7 +59,7 @@ public class TestCaseGenerator : ITestCaseGeneratorWithPrep<TestGroup, TestCase>
             if (group.PreHash == PreHash.PreHash)
             {
                 _hashFunctions = new ShuffleQueue<HashFunctions>(group.HashFunctions.ToList());
-                
+
                 // It is not a requirement but a recommendation to filter by hash functions strong enough for the parameter set, we want to test all valid possibilities though not just the recommended ones
             }
         }
@@ -69,35 +71,79 @@ public class TestCaseGenerator : ITestCaseGeneratorWithPrep<TestGroup, TestCase>
     {
         try
         {
-            var keyParam = new SLHDSAKeyGenParameters { SlhdsaParameterSet = group.ParameterSet };
-            var keyResult = await _oracle.GetSLHDSAKeyCaseAsync(keyParam);
-            
             var param = new SLHDSASignatureParameters
             {
                 SlhdsaParameterSet = group.ParameterSet,
-                Deterministic = false,
                 MessageLength = _messageLengths.Pop(),
-                Disposition = group.TestCaseExpectationProvider.GetRandomReason(),
+                Deterministic = false,
                 PreHash = group.PreHash,
                 SignatureInterface = group.SignatureInterface,
-                PrivateKey = keyResult.PrivateKey,
                 HashFunction = group.PreHash == PreHash.PreHash ? _hashFunctions.Pop() : HashFunctions.None, // Only used on PreHash
                 ContextLength = group.SignatureInterface == SignatureInterface.External ? _contextLengths.Pop() : 0 // Only used on External interface
             };
             
-            var result = await _oracle.GetSLHDSASigVerCaseAsync(param);
+            var result = await _oracle.GetSLHDSASigGenCaseAsync(param);
 
+            var disposition = group.TestCaseExpectationProvider.GetRandomReason();
+            
+            // Make any changes that may be required based on the test case disposition
+            // SLH-DSA Signature format:
+            // Randomness R - n bytes
+            // SIGFORS - k(1 + a) * n bytes
+            // SIGHT - (h + d * len) * n bytes
+            switch (disposition)
+            {
+                case SLHDSASignatureDisposition.None:
+                    // no changes required
+                    break;
+                
+                case SLHDSASignatureDisposition.ModifyMessage:
+                    // Flip the last bit in the message, Bits is Lsb
+                    //result.Message.Bits.Set(0, !result.Message.Bits.Get(0));
+                    result.Message.Bits.Set(0, !result.Message.Bits.Get(0));
+                    break;
+                
+                case SLHDSASignatureDisposition.ModifySignatureR:
+                    // Flip the first bit in the signature, Bits is Lsb
+                    var leadingBit = result.Signature.Bits.Count - 1;
+                    result.Signature.Bits.Set(leadingBit, !result.Signature.Bits.Get(leadingBit));
+                    break;
+                
+                case SLHDSASignatureDisposition.ModifySignatureSigFors:
+                    // Flip the first bit in the SIGFORS component of the signature, Bits is Lsb
+                    var leadingSigForsBit = result.Signature.Bits.Count - 1 - (AttributesHelper.GetParameterSetAttribute(group.ParameterSet).N * 8);
+                    result.Signature.Bits.Set(leadingSigForsBit, !result.Signature.Bits.Get(leadingSigForsBit));
+                    break;
+                
+                case SLHDSASignatureDisposition.ModifySignatureSigHt:
+                    // Flip the last bit in the SIGHT component of the signature, Bits is Lsb
+                    result.Signature.Bits.Set(0, !result.Signature.Bits.Get(0));
+                    break;
+                
+                case SLHDSASignatureDisposition.ModifySignatureTooLarge:
+                    // Make the signature larger by 1 byte
+                    var alteredSignature = result.Signature.ToHex() + "AA";
+                    result.Signature = new BitString(alteredSignature);
+                    break;
+                
+                case SLHDSASignatureDisposition.ModifySignatureTooSmall:
+                    // Make the signature smaller by 1 byte
+                    var signatureString = result.Signature.ToHex();
+                    result.Signature = new BitString(signatureString.Substring(0, signatureString.Length - 2));
+                    break;
+            }
+            
             return new TestCaseGenerateResponse<TestGroup, TestCase>(new TestCase
             {
-                PrivateKey = keyResult.PrivateKey,
-                PublicKey = keyResult.PublicKey,
-                AdditionalRandomness = result.VerifiedValue.AdditionalRandomness,
-                Message = result.VerifiedValue.Message,
-                Context = result.VerifiedValue.Context,
+                PrivateKey = result.PrivateKey,
+                PublicKey = result.PublicKey,
+                AdditionalRandomness = result.AdditionalRandomness,
+                Message = result.Message,
+                Context = result.Context,
                 HashAlg = param.HashFunction,
-                Signature = result.VerifiedValue.Signature,
-                Reason = param.Disposition,
-                TestPassed = result.Result
+                Signature = result.Signature,
+                Reason = disposition,
+                TestPassed = disposition == SLHDSASignatureDisposition.None
             });
         }
         catch (Exception ex)

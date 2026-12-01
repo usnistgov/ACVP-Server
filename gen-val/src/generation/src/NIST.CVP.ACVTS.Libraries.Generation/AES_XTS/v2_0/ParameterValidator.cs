@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using NIST.CVP.ACVTS.Libraries.Common.ExtensionMethods;
+using NIST.CVP.ACVTS.Libraries.Common.Helpers;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.Symmetric.Enums;
 using NIST.CVP.ACVTS.Libraries.Generation.Core;
 using NIST.CVP.ACVTS.Libraries.Math.Domain;
 
@@ -9,6 +11,8 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.AES_XTS.v2_0
     public class ParameterValidator : ParameterValidatorBase, IParameterValidator<Parameters>
     {
         public static int[] VALID_KEY_SIZES = [128, 256];        // 192 is not allowed
+        public static BlockCipherDirections[] VALID_DIRECTIONS = [BlockCipherDirections.Encrypt, BlockCipherDirections.Decrypt];
+        public static XtsTweakModes[] VALID_TWEAKS = [XtsTweakModes.Hex, XtsTweakModes.Number, XtsTweakModes.IutGenerated];
         public static int MINIMUM_PT_LEN = 128;
         public static int MAXIMUM_PT_LEN = 65536;
 
@@ -17,27 +21,35 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.AES_XTS.v2_0
             var errorResults = new List<string>();
             string result;
 
-            if (parameters.Direction.Length is 0 or > 2)
-            {
-                errorResults.Add($"{nameof(parameters.Direction)} must contain 1 or 2 values");
-            }
+            result = ValidateArray(parameters.Direction, VALID_DIRECTIONS, nameof(parameters.Direction));
+            errorResults.AddIfNotNullOrEmpty(result);
 
-            if (parameters.TweakMode.Length is 0 or > 2)
+            // Checks for 0 length and distinct
+            result = ValidateArray(parameters.TweakMode, VALID_TWEAKS, nameof(parameters.TweakMode));
+            errorResults.AddIfNotNullOrEmpty(result);
+
+            // If the previous result had no errors, check further. Avoids null reference exceptions.
+            if (string.IsNullOrEmpty(result))
             {
-                errorResults.Add($"{nameof(parameters.TweakMode)} must contain 1 or 2 values");
+                // IutGenerated cannot exist with any other mode
+                if (parameters.TweakMode.Contains(XtsTweakModes.IutGenerated) && parameters.TweakMode.Length != 1)
+                {
+                    errorResults.Add($"{nameof(parameters.TweakMode)} value \"iut\" must be the only value provided");
+                }
             }
 
             result = ValidateArray(parameters.KeyLen, VALID_KEY_SIZES, "Key Sizes");
             errorResults.AddIfNotNullOrEmpty(result);
 
-            ValidateDomain(parameters.PayloadLen, errorResults, nameof(parameters.PayloadLen));
+            ValidateDomain(parameters.PayloadLen, errorResults, nameof(parameters.PayloadLen), MINIMUM_PT_LEN, MAXIMUM_PT_LEN);
 
             if (!parameters.DataUnitLenMatchesPayload)
             {
-                ValidateDomain(parameters.DataUnitLen, errorResults, nameof(parameters.DataUnitLen));
+                // Note: Same min/max as PayloadLen
+                var validDataUnitLenDomain = ValidateDomain(parameters.DataUnitLen, errorResults, nameof(parameters.DataUnitLen), MINIMUM_PT_LEN, MAXIMUM_PT_LEN);
                 
                 // Avoid improper values going into the next step of logic by ejecting on this error
-                if (errorResults.Count != 0)
+                if (!validDataUnitLenDomain)
                 {
                     return new ParameterValidateResponse(errorResults);
                 }
@@ -57,27 +69,6 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.AES_XTS.v2_0
             }
 
             return new ParameterValidateResponse(errorResults);
-        }
-
-        private void ValidateDomain(MathDomain domain, List<string> errorResults, string friendlyName)
-        {
-            var segmentCheck = ValidateSegmentCountGreaterThanZero(domain, friendlyName);
-            errorResults.AddIfNotNullOrEmpty(segmentCheck);
-            if (!string.IsNullOrEmpty(segmentCheck))
-            {
-                return;
-            }
-
-            var fullDomain = domain.GetDomainMinMax();
-            if (fullDomain.Minimum < MINIMUM_PT_LEN)
-            {
-                errorResults.Add($"{friendlyName} minimum must be at least {MINIMUM_PT_LEN}");
-            }
-
-            if (fullDomain.Maximum > MAXIMUM_PT_LEN)
-            {
-                errorResults.Add($"{friendlyName} maximum must be at most {MAXIMUM_PT_LEN}");
-            }
         }
 
         private bool CheckValidTestCases(MathDomain payloadLen, MathDomain dataUnitLen)

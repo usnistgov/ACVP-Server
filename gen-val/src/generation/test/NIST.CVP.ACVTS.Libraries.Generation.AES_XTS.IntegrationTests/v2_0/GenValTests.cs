@@ -62,12 +62,13 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.AES_XTS.IntegrationTests.v2_0
                 Algorithm = Algorithm,
                 Mode = Mode,
                 Revision = Revision,
-                KeyLen = new[] { 128 },
-                Direction = new[] { BlockCipherDirections.Encrypt, BlockCipherDirections.Decrypt },
+                KeyLen = [128],
+                Direction = [BlockCipherDirections.Encrypt, BlockCipherDirections.Decrypt],
                 PayloadLen = new MathDomain().AddSegment(new RangeDomainSegment(new Random800_90(), 128, 512)),
-                TweakMode = new[] { XtsTweakModes.Hex, XtsTweakModes.Number },
+                TweakMode = [XtsTweakModes.Number, XtsTweakModes.Hex],
+                //TweakMode = [XtsTweakModes.IutGenerated],
                 DataUnitLenMatchesPayload = true,
-                IsSample = false
+                IsSample = true
             };
 
             return CreateRegistration(folderName, p);
@@ -86,6 +87,7 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.AES_XTS.IntegrationTests.v2_0
                 DataUnitLen = new MathDomain().AddSegment(new RangeDomainSegment(new Random800_90(), 128, 65536)),
                 DataUnitLenMatchesPayload = false,
                 TweakMode = [XtsTweakModes.Hex, XtsTweakModes.Number],
+                //TweakMode = [XtsTweakModes.IutGenerated],
                 IsSample = true
             };
             

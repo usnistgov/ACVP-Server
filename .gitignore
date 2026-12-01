@@ -54,4 +54,6 @@ Import Schema Logs
 /Directory.Packages.props
 version.txt
 gen-val/src/solutions/all/qodana.yaml
+.fontist/
 gen-val/samples/GenValAppRunner/src/Properties/launchSettings.json
+.ai

@@ -38,7 +38,7 @@ public class OracleObserverSLHDSAKeyCaseGrain : ObservableOracleGrainBase<SLHDSA
 
     protected override async Task DoWorkAsync()
     {
-        // pull back all of the attribute values associated with the SLHDSA parameter set in use
+        // pull back all the attribute values associated with the SLHDSA parameter set in use
         var slhdsaParameterSetAttributes = AttributesHelper.GetParameterSetAttribute(_param.SlhdsaParameterSet);
         
         // Doesn't need EntropyProvider in this case

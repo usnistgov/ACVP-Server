@@ -5,12 +5,12 @@ using NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG.Enums;
 using NIST.CVP.ACVTS.Libraries.Math;
 using NIST.CVP.ACVTS.Libraries.Math.Entropy;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes;
 using NIST.CVP.ACVTS.Libraries.Orleans.Grains.Interfaces.Drbg;
-using DrbgResult = NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.DrbgResult;
 
 namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
 {
-    public class OracleObserverDrbgCaseGrain : ObservableOracleGrainBase<DrbgResult>,
+    public class OracleObserverDrbgCaseGrain : ObservableOracleGrainBase<DrbgGrainResult>,
         IOracleObserverDrbgCaseGrain
     {
         private const string DRBG_ITENDED_USE_GENERATE = "generate";
@@ -49,7 +49,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             await Notify(result);
         }
 
-        private DrbgResult GetNoReseedCase(DrbgParameters param)
+        private DrbgGrainResult GetNoReseedCase(DrbgParameters param)
         {
             var otherInput = new List<OtherInput>
             {
@@ -79,7 +79,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             var drbg = _drbgFactory.GetDrbgInstance(param, testableEntropy);
             drbg.Instantiate(param.SecurityStrength, persoString);
 
-            var fullResult = new DrbgResult
+            var fullResult = new DrbgGrainResult
             {
                 EntropyInput = entropyInput,
                 Nonce = nonce,
@@ -102,7 +102,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             return fullResult;
         }
 
-        private DrbgResult GetReseedNoPredResistCase(DrbgParameters param)
+        private DrbgGrainResult GetReseedNoPredResistCase(DrbgParameters param)
         {
             var otherInput = new List<OtherInput>
             {
@@ -138,7 +138,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             var drbg = _drbgFactory.GetDrbgInstance(param, testableEntropy);
             drbg.Instantiate(param.SecurityStrength, persoString);
 
-            var fullResult = new DrbgResult
+            var fullResult = new DrbgGrainResult
             {
                 EntropyInput = entropyInput,
                 Nonce = nonce,
@@ -176,7 +176,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             return fullResult;
         }
 
-        private DrbgResult GetReseedPredResistCase(DrbgParameters param)
+        private DrbgGrainResult GetReseedPredResistCase(DrbgParameters param)
         {
             var otherInput = new List<OtherInput>
             {
@@ -206,7 +206,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             var drbg = _drbgFactory.GetDrbgInstance(param, testableEntropy);
             drbg.Instantiate(param.SecurityStrength, persoString);
 
-            var fullResult = new DrbgResult
+            var fullResult = new DrbgGrainResult
             {
                 EntropyInput = entropyInput,
                 Nonce = nonce,
@@ -229,7 +229,7 @@ namespace NIST.CVP.ACVTS.Libraries.Orleans.Grains.Drbg
             return fullResult;
         }
 
-        private DrbgResult GetDrbgCase(DrbgParameters param)
+        private DrbgGrainResult GetDrbgCase(DrbgParameters param)
         {
             if (!param.ReseedImplemented)
             {

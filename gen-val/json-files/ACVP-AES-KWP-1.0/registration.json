@@ -20,7 +20,7 @@
   "payloadLen": [
     {
       "min": 8,
-      "max": 4096,
+      "max": 524288,
       "increment": 8
     }
   ]

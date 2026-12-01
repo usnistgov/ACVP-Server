@@ -15,21 +15,18 @@ public Task<List<TestGroup>> BuildTestGroupsAsync(Parameters parameters)
         
         foreach (var parameterSet in parameters.ParameterSets.Distinct())
         {
-            if (parameters.Functions.Contains(MLKEMFunction.Decapsulation))
+            foreach (var keyFormat in parameters.KeyFormats.Distinct())
             {
-                foreach (var keyFormat in parameters.KeyFormats.Distinct())
+                var testGroup = new TestGroup
                 {
-                    var testGroup = new TestGroup
-                    {
-                        TestType = "VAL",
-                        Function = MLKEMFunction.Decapsulation,
-                        ParameterSet = parameterSet,
-                        DecapsulationExpectationProvider = new DecapsulationExpectationProvider(),
-                        KeyFormat = keyFormat
-                    };
-                    
-                    testGroups.Add(testGroup);
-                }
+                    TestType = "VAL",
+                    Function = MLKEMFunction.Decapsulation,
+                    ParameterSet = parameterSet,
+                    DecapsulationExpectationProvider = new DecapsulationExpectationProvider(keyFormat),
+                    KeyFormat = keyFormat
+                };
+                
+                testGroups.Add(testGroup);
             }
         }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NIST.CVP.ACVTS.Libraries.Common;
@@ -64,7 +65,23 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.Core
 
             return true;
         }
+        
+        protected void ValidateArray<T>(T[] supplied, T[] valid, string friendlyName, List<string> errors)
+        {
+            if (supplied == null || supplied.Length == 0)
+            {
+                errors.Add($"No {friendlyName} supplied.");
+                return;
+            }
 
+            var intersection = supplied.Intersect(valid, EqualityComparer<T>.Default);
+            if (intersection.Count() != supplied.Length)
+            {
+                var invalid = supplied.Except(valid, EqualityComparer<T>.Default);
+                errors.Add($"Invalid {friendlyName} supplied: {string.Join(",", invalid)}");
+            }
+        }
+        
         protected string ValidateArray(int[] supplied, int[] valid, string friendlyName)
         {
             if (supplied == null || supplied.Length == 0)
@@ -99,17 +116,15 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.Core
             }
             return null;
         }
+        
         protected string ValidateBoolArray(bool[] supplied, string friendlyName)
         {
-            string err = ValidateArray<bool>(supplied, new bool[] { true, false }, friendlyName);
+            string err = ValidateArray<bool>(supplied, [true, false], friendlyName);
             if (err != null)
             {
                 return err;
             }
-            if (supplied.Count() != supplied.Distinct().Count())
-            {
-                return $"Duplicate {friendlyName} supplied.";
-            }
+
             return null;
         }
 
@@ -138,6 +153,14 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.Core
             return null;
         }
 
+        /// <summary>
+        /// Verifies a supplied array is not null, not empty, only contains valid values, and has no duplicates.
+        /// </summary>
+        /// <param name="supplied"></param>
+        /// <param name="valid"></param>
+        /// <param name="friendlyName"></param>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
         protected string ValidateArray<T>(IEnumerable<T> supplied, IEnumerable<T> valid, string friendlyName)
         {
             if (supplied == null || !supplied.Any())

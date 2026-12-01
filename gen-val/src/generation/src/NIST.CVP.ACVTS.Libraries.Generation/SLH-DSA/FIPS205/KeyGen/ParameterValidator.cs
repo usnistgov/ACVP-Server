@@ -9,7 +9,12 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.SLH_DSA.FIPS205.KeyGen;
 
 public class ParameterValidator : ParameterValidatorBase, IParameterValidator<Parameters>
 {
-    public static SlhdsaParameterSet[] VALID_PARAMETER_SETS = EnumHelpers.GetEnums<SlhdsaParameterSet>().Except(new [] { SlhdsaParameterSet.None }).ToArray();
+    // The SP 800-230 "-24" parameter sets are not valid for the FIPS205 testing revision. These are only valid/available
+    // via the FIPS205-tr1 testing revision. 
+    public static SlhdsaParameterSet[] VALID_PARAMETER_SETS = EnumHelpers.GetEnums<SlhdsaParameterSet>().Except(new [] 
+        { SlhdsaParameterSet.None, SlhdsaParameterSet.SLH_DSA_SHA2_128_24, SlhdsaParameterSet.SLH_DSA_SHAKE_128_24, 
+            SlhdsaParameterSet.SLH_DSA_SHA2_192_24, SlhdsaParameterSet.SLH_DSA_SHAKE_192_24, 
+            SlhdsaParameterSet.SLH_DSA_SHA2_256_24, SlhdsaParameterSet.SLH_DSA_SHAKE_256_24 }).ToArray();
     
     public ParameterValidateResponse Validate(Parameters parameters)
     {

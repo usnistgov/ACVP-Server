@@ -77,7 +77,8 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.Tests
 
             LoggingHelper.ConfigureLogging(fileName, "generator", LogLevel.Debug);
             GenLogger.Info($"{Algorithm}-{Mode} Test Vectors");
-            await RunGeneration(targetFolder, fileName, true);
+            
+             await RunGeneration(targetFolder, fileName, true);
 
             LoggingHelper.ConfigureLogging(fileName, "validator", LogLevel.Debug);
             ValLogger.Info($"{Algorithm}-{Mode} Test Vectors");
@@ -223,7 +224,7 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.Tests
             var registrationJson = FileService.ReadFile(fileName);
 
             // Run test vector generation
-            using var scope = GetContainer(overrideRegisteredDependencies).BeginLifetimeScope();
+            await using var scope = GetContainer(overrideRegisteredDependencies).BeginLifetimeScope();
             try
             {
                 var gen = scope.Resolve<IGenerator>();

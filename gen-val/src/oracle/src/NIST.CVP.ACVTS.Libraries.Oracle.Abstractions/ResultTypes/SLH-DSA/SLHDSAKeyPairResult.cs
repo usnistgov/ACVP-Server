@@ -1,8 +1,8 @@
 using NIST.CVP.ACVTS.Libraries.Math;
-
+    
 namespace NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.SLH_DSA;
 
-public class SLHDSAKeyPairResult
+public class SLHDSAKeyPairResult: IResult
 {
     public BitString SKSeed { get; set; }
     

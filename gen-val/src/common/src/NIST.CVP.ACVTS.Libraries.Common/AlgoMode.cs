@@ -309,6 +309,12 @@ namespace NIST.CVP.ACVTS.Libraries.Common
         SLH_DSA_SigGen_FIPS205,
         [EnumMember(Value = "SLH-DSA-SigVer-FIPS205")]
         SLH_DSA_SigVer_FIPS205,
+        [EnumMember(Value = "SLH-DSA-KeyGen-FIPS205-tr1")]
+        SLH_DSA_KeyGen_FIPS205_tr1,
+        [EnumMember(Value = "SLH-DSA-SigGen-FIPS205-tr1")]
+        SLH_DSA_SigGen_FIPS205_tr1,
+        [EnumMember(Value = "SLH-DSA-SigVer-FIPS205-tr1")]
+        SLH_DSA_SigVer_FIPS205_tr1,
         [EnumMember(Value = "SHA-1-1.0")]
         SHA_1_v1_0,
         [EnumMember(Value = "SHA2-224-1.0")]
@@ -386,6 +392,12 @@ namespace NIST.CVP.ACVTS.Libraries.Common
         [EnumMember(Value = "TupleHash-128-1.0")]
         TupleHash_128_v1_0,
         [EnumMember(Value = "TupleHash-256-1.0")]
-        TupleHash_256_v1_0
+        TupleHash_256_v1_0,
+        [EnumMember(Value = "xofDRBG-SHAKE-256-SP800-90Ar2")]
+        XOFDRBG_SHAKE256_SP800_90Ar2,
+        [EnumMember(Value = "X-WING-KeyGen-1.0")]
+        X_WING_KeyGen_1_0,
+        [EnumMember(Value = "X-WING-EncapDecap-1.0")]
+        X_WING_EncapDecap_1_0,
     }
 }

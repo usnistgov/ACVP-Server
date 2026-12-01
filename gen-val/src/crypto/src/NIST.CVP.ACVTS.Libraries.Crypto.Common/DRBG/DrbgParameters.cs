@@ -1,4 +1,5 @@
 ﻿using NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG.Enums;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.XOF;
 
 namespace NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG
 {
@@ -18,5 +19,8 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.Common.DRBG
         
         // Only applicable for ctrDRBG; Only applies to non-1.0 ctrDRBG testing revisions 
         public int CounterFieldLength { get; set; }
+        
+        // Only applicable for XOF_DRBG
+        public XofFunction Xof { get; set; }
     }
 }

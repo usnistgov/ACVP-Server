@@ -26,4 +26,7 @@
     <PackageReference Include="NIST.CVP.ACVTS.Libraries.Crypto.Oracle" />
     <PackageReference Include="NIST.CVP.ACVTS.Libraries.Generation.Core" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="SLH-DSA\Shared\" />
+  </ItemGroup>
 </Project>

@@ -78,9 +78,6 @@ public class TestCaseGenerator : ITestCaseGeneratorWithPrep<TestGroup, TestCase>
     {
         try
         {
-            var keyParam = new SLHDSAKeyGenParameters { SlhdsaParameterSet = group.ParameterSet };
-            var keyResult = await _oracle.GetSLHDSAKeyCaseAsync(keyParam);
-            
             var param = new SLHDSASignatureParameters
             {
                 SlhdsaParameterSet = group.ParameterSet,
@@ -88,7 +85,6 @@ public class TestCaseGenerator : ITestCaseGeneratorWithPrep<TestGroup, TestCase>
                 Deterministic = group.Deterministic,
                 PreHash = group.PreHash,
                 SignatureInterface = group.SignatureInterface,
-                PrivateKey = keyResult.PrivateKey,
                 HashFunction = group.PreHash == PreHash.PreHash ? _hashFunctions.Pop() : HashFunctions.None, // Only used on PreHash
                 ContextLength = group.SignatureInterface == SignatureInterface.External ? _contextLengths.Pop() : 0 // Only used on External interface
             };
@@ -97,8 +93,8 @@ public class TestCaseGenerator : ITestCaseGeneratorWithPrep<TestGroup, TestCase>
 
             return new TestCaseGenerateResponse<TestGroup, TestCase>(new TestCase
             {
-                PrivateKey = keyResult.PrivateKey,
-                PublicKey = keyResult.PublicKey,
+                PrivateKey = result.PrivateKey,
+                PublicKey = result.PublicKey,
                 AdditionalRandomness = result.AdditionalRandomness, // Null for deterministic = true
                 Message = result.Message,
                 Signature = result.Signature,

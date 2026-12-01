@@ -10,9 +10,9 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.ML_KEM.FIPS203.tr1.EncapDecap;
 
 public class ParameterValidator : ParameterValidatorBase, IParameterValidator<Parameters>
 {
-    public static readonly MLKEMParameterSet[] VALID_PARAMETER_SETS = EnumHelpers.GetEnums<MLKEMParameterSet>().Except([MLKEMParameterSet.None]).ToArray();
-    public static readonly MLKEMFunction[] VALID_FUNCTIONS = EnumHelpers.GetEnums<MLKEMFunction>().Except([MLKEMFunction.None]).ToArray();
-    public static readonly PrivateKeyFormat[] VALID_KEY_FORMAT = EnumHelpers.GetEnums<PrivateKeyFormat>().Except([PrivateKeyFormat.None]).ToArray();
+    public static readonly MLKEMParameterSet[] VALID_PARAMETER_SETS = [MLKEMParameterSet.ML_KEM_512, MLKEMParameterSet.ML_KEM_768, MLKEMParameterSet.ML_KEM_1024];
+    public static readonly MLKEMFunction[] VALID_FUNCTIONS = [MLKEMFunction.Encapsulation, MLKEMFunction.Decapsulation, MLKEMFunction.EncapsulationKeyCheck, MLKEMFunction.DecapsulationKeyCheck];
+    public static readonly PrivateKeyFormat[] VALID_KEY_FORMAT = [PrivateKeyFormat.Seed, PrivateKeyFormat.Expanded];
     
     public ParameterValidateResponse Validate(Parameters parameters)
     {
@@ -20,48 +20,35 @@ public class ParameterValidator : ParameterValidatorBase, IParameterValidator<Pa
 
         ValidateAlgoMode(parameters, [AlgoMode.ML_KEM_EncapDecap_FIPS203_tr1], errors);
 
-        if (parameters.ParameterSets == null)
-        {
-            errors.Add($"{nameof(parameters.ParameterSets)} was not provided.");
-            return new ParameterValidateResponse(errors);
-        }
-        
-        if (!parameters.ParameterSets.Distinct().Any() || !parameters.ParameterSets.Distinct().All(parameterSet => VALID_PARAMETER_SETS.Contains(parameterSet)))
-        {
-            errors.Add("Expected at least one valid ML-KEM parameter set");
-        }
-        
-        if (parameters.Functions == null)
-        {
-            errors.Add($"{nameof(parameters.Functions)} was not provided.");
-            return new ParameterValidateResponse(errors);
-        }
-        
-        if (!parameters.Functions.Distinct().Any() || !parameters.Functions.Distinct().All(function => VALID_FUNCTIONS.Contains(function)))
-        {
-            errors.Add("Expected at least one valid ML-KEM function");
-        }
-        
-        if (parameters.Functions.Contains(MLKEMFunction.Decapsulation))
-        {
-            if (parameters.KeyFormats == null)
-            {
-                errors.Add($"{nameof(parameters.KeyFormats)} was not provided.");
-                return new ParameterValidateResponse(errors);
-            }
-            
-            if (!parameters.KeyFormats.Distinct().Any() ||
-                !parameters.KeyFormats.Distinct().All(format => VALID_KEY_FORMAT.Contains(format)))
-            {
-                errors.Add("Expected at least one valid ML-KEM key format (seed or expanded)");
-            }
-        }
+        ValidateArray(parameters.ParameterSets, VALID_PARAMETER_SETS, nameof(parameters.ParameterSets), errors);
+        ValidateArray(parameters.Functions, VALID_FUNCTIONS, nameof(parameters.Functions), errors);
 
-        if (errors.Any())
+        // Need an early check because the remainder assumes Functions is not null
+        if (errors.Count != 0)
         {
             return new ParameterValidateResponse(errors);
         }
 
-        return new ParameterValidateResponse();
+        // Decapsulation-based functions rely on the decapsulation key format (decapsulation key == private key)
+        if (parameters.Functions.Contains(MLKEMFunction.Decapsulation) ||
+            parameters.Functions.Contains(MLKEMFunction.DecapsulationKeyCheck))
+        {
+            ValidateArray(parameters.KeyFormats, VALID_KEY_FORMAT, nameof(parameters.KeyFormats), errors);
+
+            if (parameters.Functions.Contains(MLKEMFunction.DecapsulationKeyCheck) &&
+                !parameters.KeyFormats.Contains(PrivateKeyFormat.Expanded))
+            {   
+                errors.Add("DecapsulationKeyCheck requires the expanded keyFormat");
+            }
+        }
+        else
+        {
+            if (parameters.KeyFormats != null)
+            {
+                errors.Add($"{nameof(parameters.KeyFormats)} was provided when it is unexpected.");
+            }
+        }
+        
+        return new ParameterValidateResponse(errors);
     }
 }

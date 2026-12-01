@@ -60,6 +60,34 @@ public static class AttributesHelper
         {
             SlhdsaParameterSet.SLH_DSA_SHAKE_256f,
             new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHAKE_256f, 32, 68, 17, 4, 9, 35, 4, 16,67,64,3,49, SecurityLevel.Five, 64, 49856, ModeValues.SHAKE)
+        },
+        
+        /*
+         * Parameter sets defined in SP 800-230
+         */
+        { 
+            SlhdsaParameterSet.SLH_DSA_SHA2_128_24, 
+            new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHA2_128_24, 16, 22, 1, 22, 24, 6, 2, 4,68,64,4, 30, SecurityLevel.One, 32, 3856, ModeValues.SHA2)
+        },
+        {
+            SlhdsaParameterSet.SLH_DSA_SHAKE_128_24,
+            new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHAKE_128_24,  16, 22, 1, 22, 24, 6, 2, 4,68,64,4,30, SecurityLevel.One, 32, 3856, ModeValues.SHAKE)
+        },
+        { 
+            SlhdsaParameterSet.SLH_DSA_SHA2_192_24, 
+            new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHA2_192_24, 24, 21, 1, 21, 25, 9, 3, 8,67,64,3, 39, SecurityLevel.Three, 48, 7752, ModeValues.SHA2)
+        },
+        {
+            SlhdsaParameterSet.SLH_DSA_SHAKE_192_24,
+            new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHAKE_192_24,  24, 21, 1, 21, 25, 9, 3, 8,67,64,3, 39, SecurityLevel.Three, 48, 7752, ModeValues.SHAKE)
+        },
+        {
+            SlhdsaParameterSet.SLH_DSA_SHA2_256_24,
+            new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHA2_256_24, 32, 21, 1, 21, 25, 12, 2, 4, 133,128,5,47, SecurityLevel.Five, 64, 14944, ModeValues.SHA2)
+        },
+        {
+            SlhdsaParameterSet.SLH_DSA_SHAKE_256_24,
+            new SlhdsaParameterSetAttributes(SlhdsaParameterSet.SLH_DSA_SHAKE_256_24, 32, 21, 1, 21, 25, 12, 2, 4,133,128,5,47, SecurityLevel.Five, 64, 14944, ModeValues.SHAKE)
         }
     };
 

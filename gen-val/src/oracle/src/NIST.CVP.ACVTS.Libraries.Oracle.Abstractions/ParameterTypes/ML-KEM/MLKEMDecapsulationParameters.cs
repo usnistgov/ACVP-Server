@@ -1,4 +1,5 @@
 ﻿using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.MLKEM;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.MLKEM.Dispositions;
 using NIST.CVP.ACVTS.Libraries.Math;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.DispositionTypes;
 

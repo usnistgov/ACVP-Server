@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Threading.Tasks;
 using NIST.CVP.ACVTS.Libraries.Common.Helpers;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.MLKEM.Dispositions;
 using NIST.CVP.ACVTS.Libraries.Generation.Core;
 using NIST.CVP.ACVTS.Libraries.Generation.Core.Async;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.DispositionTypes;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.ML_KEM;
 using NLog;
 
@@ -58,6 +60,7 @@ public class TestCaseGeneratorDecapsulationVal : ITestCaseGeneratorAsync<TestGro
             testCase.Reason = EnumHelpers.GetEnumDescriptionFromEnum(param.Disposition); 
             testCase.SharedKey = result.SharedKey;
             testCase.Ciphertext = result.Ciphertext;
+            testCase.TestPassed = param.Disposition == MLKEMDecapsulationDisposition.None;
 
             return new TestCaseGenerateResponse<TestGroup, TestCase>(testCase);
         }

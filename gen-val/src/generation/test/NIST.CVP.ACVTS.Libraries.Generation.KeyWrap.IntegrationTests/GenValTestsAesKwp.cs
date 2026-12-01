@@ -82,7 +82,7 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.KeyWrap.IntegrationTests
                 KwCipher = ParameterValidator.VALID_KWCIPHER,
                 KeyLen = ParameterValidator.VALID_KEY_SIZES,
                 PayloadLen = new MathDomain()
-                    .AddSegment(new RangeDomainSegment(new Random800_90(), 8, 4096, 8))
+                    .AddSegment(new RangeDomainSegment(new Random800_90(), 8, 524288, 8))
             };
 
             return CreateRegistration(targetFolder, p);

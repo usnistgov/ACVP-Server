@@ -3,10 +3,12 @@ using System.Threading.Tasks;
 using NIST.CVP.ACVTS.Libraries.Crypto.Oracle.Helpers;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.ML_DSA;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.ML_KEM;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.X_WING;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.SLH_DSA;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.ML_DSA;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.ML_KEM;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.X_WING;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.SLH_DSA;
 using NIST.CVP.ACVTS.Libraries.Orleans.Grains.Interfaces.Pqc;
 
@@ -106,7 +108,7 @@ public partial class Oracle
     }
 
     // SLH-DSA KeyGen
-    public async Task<SLHDSAKeyPairResult> GetSLHDSAKeyCaseAsync(SLHDSAKeyGenParameters param)
+    public virtual async Task<SLHDSAKeyPairResult> GetSLHDSAKeyCaseAsync(SLHDSAKeyGenParameters param)
     {
         var observableGrain = await GetObserverGrain<IOracleObserverSLHDSAKeyCaseGrain, SLHDSAKeyPairResult>();
         await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
@@ -115,7 +117,7 @@ public partial class Oracle
     }
 
     // SLH-DSA SigGen
-    public async Task<SLHDSASignatureResult> GetSLHDSASigGenCaseAsync(SLHDSASignatureParameters param)
+    public virtual async Task<SLHDSASignatureResult> GetSLHDSASigGenCaseAsync(SLHDSASignatureParameters param)
     {
         var observableGrain = await GetObserverGrain<IOracleObserverSLHDSASignatureCaseGrain, SLHDSASignatureResult>();
         await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
@@ -126,10 +128,32 @@ public partial class Oracle
     // SLH-DSA SigVer
     public async Task<VerifyResult<SLHDSASignatureResult>> GetSLHDSASigVerCaseAsync(SLHDSASignatureParameters param)
     {
-        var observableGrain =
-            await GetObserverGrain<IOracleObserverSLHDSASignatureVerifyCaseGrain, VerifyResult<SLHDSASignatureResult>>();
+        var observableGrain = await GetObserverGrain<IOracleObserverSLHDSASignatureVerifyCaseGrain, VerifyResult<SLHDSASignatureResult>>();
         await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
-
         return await observableGrain.ObserveUntilResult();
     }
+    
+    // X-WING KeyGen
+    
+    public async Task<XWINGKeyPairResult> GetXWINGKeyCaseAsync(XWINGKeyGenParameters param)
+    {
+        var observableGrain = await GetObserverGrain<IOracleObserverXWINGKeyCaseGrain, XWINGKeyPairResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+        return await observableGrain.ObserveUntilResult();
+    }
+   
+    // X-WING Encapsulation
+    public async Task<XWINGEncapsulationResult> GetXWINGEncapCaseAsync(XWINGEncapsulationParameters param)
+    { 
+        var observableGrain = await GetObserverGrain<IOracleObserverXWINGEncapCaseGrain, XWINGEncapsulationResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+        return await observableGrain.ObserveUntilResult();
+    }
+
+    public async Task<XWINGDecapsulationResult> GetXWINGDecapCaseAsync(XWINGDecapsulationParameters param)
+    {
+       var observableGrain = await GetObserverGrain<IOracleObserverXWINGDecapCaseGrain, XWINGDecapsulationResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+        return await observableGrain.ObserveUntilResult();
+     }
 }

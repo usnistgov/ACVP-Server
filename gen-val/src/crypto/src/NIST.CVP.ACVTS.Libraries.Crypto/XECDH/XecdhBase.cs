@@ -10,19 +10,13 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.XECDH
 {
     public abstract class XecdhBase : IXecdh
     {
-
         public Curve CurveName { get; }
-
         public BigInteger FieldSizeP { get; }
-
         public BigInteger BasePointG { get; }
-
         public int VariableBits { get; }
-
         public int VariableA24 { get; }
 
         protected readonly IEntropyProvider _entropyProvider;
-
         protected readonly PrimeFieldOperator _operator;
 
         public XecdhBase(Curve curveName, BigInteger p, BigInteger g, int bits, int a24, IEntropyProvider entropyProvider)
@@ -43,11 +37,8 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.XECDH
         }
 
         public abstract XecdhKeyPairGenerateResult DeriveKeyPair(BitString privateKey);
-
         public abstract XecdhKeyPairGenerateResult GenerateKeyPair();
-
         public abstract XecdhKeyPairValidateResult ValidateKeyPair(XecdhKeyPair keyPair);
-
         protected abstract BigInteger DecodeScalar(BitString k);
 
         protected BigInteger DecodeLittleEndian(byte[] b)

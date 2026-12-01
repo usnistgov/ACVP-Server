@@ -3,142 +3,126 @@ using System.Collections;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using NLog;
 
-namespace NIST.CVP.ACVTS.Libraries.Math
+namespace NIST.CVP.ACVTS.Libraries.Math;
+
+public class Random800_90 : IRandom800_90
 {
-    public class Random800_90 : IRandom800_90
+    private static readonly RandomNumberGenerator Generator = RandomNumberGenerator.Create();
+        
+    [ThreadStatic] 
+    private static Random _local;
+        
+    private const string ValidStringCharacters = " !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+    private const string ValidAlphaCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        
+    private static Random Randy
     {
-        private static readonly RNGCryptoServiceProvider Global =
-            new();
-        [ThreadStatic] private static Random _local;
-
-        private static readonly ILogger Logger = LogManager.GetCurrentClassLogger();
-
-        private Random Randy
+        get
         {
-            get
+            if (_local != null)
             {
-                if (_local != null)
-                {
-                    Logger.Debug("Request for random, reusing instance on thread.");
-                    return _local;
-                }
-                Logger.Debug("Request for random, has not been used on thread, create.");
-                var buffer = new byte[4];
-                Global.GetBytes(buffer);
-                _local = new Random(
-                    BitConverter.ToInt32(buffer, 0));
-
                 return _local;
             }
-        }
+                
+            // Use RandomNumberGenerator as seed material for Random
+            var buffer = new byte[4];
+            Generator.GetBytes(buffer);
+            _local = new Random(BitConverter.ToInt32(buffer, 0));
 
-        public virtual BitString GetRandomBitString(int length)
+            return _local;
+        }
+    }
+        
+    public int GetRandomInt(int minInclusive, int maxExclusive) => Randy.Next(minInclusive, maxExclusive);
+    public decimal GetRandomDecimal() => (decimal) Randy.NextDouble();
+    public virtual int Next() => Randy.Next();
+
+    public virtual BitString GetRandomBitString(int length)
+    {
+        if (length <= 0)
         {
-            if (length <= 0)
-            {
-                return new BitString(0);
-            }
-
-            int numBytes = (length + 7) / 8;
-
-            var randomBytes = new byte[numBytes];
-            Randy.NextBytes(randomBytes);
-
-            var bitArray = new BitArray(randomBytes);
-            bitArray.Length = length;//@@@not sure I like this because it kills the right most values
-
-            return new BitString(bitArray);
+            return new BitString(0);
         }
 
-        public BitString GetDifferentBitStringOfSameSize(BitString current)
+        int numBytes = (length + 7) / 8;
+
+        var randomBytes = new byte[numBytes];
+        Randy.NextBytes(randomBytes);
+
+        // Kills the right most values
+        var bitArray = new BitArray(randomBytes) { Length = length };
+
+        return new BitString(bitArray);
+    }
+
+    public BitString GetDifferentBitStringOfSameSize(BitString current)
+    {
+        if (current == null || current.BitLength == 0)
         {
-            if (current == null || current.BitLength == 0)
-            {
-                return null;
-            }
-            BitString newBitString = GetRandomBitString(current.BitLength);
-            while (current.Equals(newBitString))
-            {
-                newBitString = GetRandomBitString(current.BitLength);
-            };
-            return newBitString;
+            return null;
         }
-
-        public int GetRandomInt(int minInclusive, int maxExclusive)
+            
+        var newBitString = GetRandomBitString(current.BitLength);
+        while (current.Equals(newBitString))
         {
-            return Randy.Next(minInclusive, maxExclusive);
-
+            newBitString = GetRandomBitString(current.BitLength);
         }
+            
+        return newBitString;
+    }
+        
+    public BigInteger GetRandomBigInteger(BigInteger maxInclusive)
+    {
+        byte[] bytes = maxInclusive.ToByteArray();
+        BigInteger r;
 
-        public BigInteger GetRandomBigInteger(BigInteger maxInclusive)
+        do
         {
-            byte[] bytes = maxInclusive.ToByteArray();
-            BigInteger R;
+            Randy.NextBytes(bytes);
+            bytes[^1] &= 0x7F; // Force sign bit to positive
+            r = new BigInteger(bytes);
+        } 
+        while (r > maxInclusive);
 
+        return r;
+    }
 
-            do
-            {
-                Randy.NextBytes(bytes);
-                bytes[bytes.Length - 1] &= (byte)0x7F; //force sign bit to positive
-                R = new BigInteger(bytes);
-            } while (R > maxInclusive);
-
-            return R;
-        }
-
-        public BigInteger GetRandomBigInteger(BigInteger minInclusive, BigInteger maxInclusive)
+    public BigInteger GetRandomBigInteger(BigInteger minInclusive, BigInteger maxInclusive)
+    {
+        if (maxInclusive < minInclusive)
         {
-            if (maxInclusive < minInclusive)
-            {
-                throw new Exception("Cannot have max < min");
-            }
-
-            return GetRandomBigInteger(maxInclusive - minInclusive) + minInclusive;
+            throw new Exception("Cannot have max < min");
         }
 
-        private const string VALID_ALPHA_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-        public string GetRandomAlphaCharacters(int length)
+        return GetRandomBigInteger(maxInclusive - minInclusive) + minInclusive;
+    }
+        
+    public string GetRandomAlphaCharacters(int length)
+    {
+        var result = "";
+        for (var i = 0; i < length; i++)
         {
-            var result = "";
-            for (var i = 0; i < length; i++)
-            {
-                result += VALID_ALPHA_CHARACTERS[Randy.Next(VALID_ALPHA_CHARACTERS.Length)];
-            }
-
-            return result;
+            result += ValidAlphaCharacters[Randy.Next(ValidAlphaCharacters.Length)];
         }
 
-        private const string VALID_STRING_CHARACTERS = " !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+        return result;
+    }
+        
+    public string GetRandomString(int length)
+    {
+        var result = new StringBuilder().Append(string.Empty);
 
-        public string GetRandomString(int length)
+        for (var i = 0; i < length; i++)
         {
-            var result = new StringBuilder().Append(string.Empty);
-
-            for (var i = 0; i < length; i++)
-            {
-                result.Append(VALID_STRING_CHARACTERS[Randy.Next(VALID_STRING_CHARACTERS.Length)]);
-            }
-
-            return result.ToString();
+            result.Append(ValidStringCharacters[Randy.Next(ValidStringCharacters.Length)]);
         }
 
-        public decimal GetRandomDecimal()
-        {
-
-            return (decimal)Randy.NextDouble();
-        }
-
-        public virtual int Next()
-        {
-            return Randy.Next();
-        }
-
-        public void NextBytes(byte[] buffer)
-        {
-            Randy.NextBytes(buffer);
-        }
+        return result.ToString();
+    }
+        
+    public void NextBytes(byte[] buffer)
+    {
+        Randy.NextBytes(buffer);
     }
 }

@@ -211,4 +211,27 @@ public class ParameterValidatorTests
 
         Assert.That(result.Success, Is.False);
     } 
+    
+    public void ValidationShouldFailForInvalidParameterSetsValue()
+    {
+        var parameters = new Parameters()
+        {
+            Algorithm = "SLH-DSA",
+            Mode = "sigVer",
+            Revision = "FIPS205",
+            SignatureInterfaces = new [] { SignatureInterface.Internal },
+            Capabilities = new []
+            {
+                new Capability()
+                {
+                    ParameterSets = new[] { SlhdsaParameterSet.SLH_DSA_SHA2_128_24 },
+                    MessageLength = new MathDomain().AddSegment(new ValueDomainSegment(0)).AddSegment(new ValueDomainSegment(65544))
+                }
+            }
+        };
+    
+        var result = _subject.Validate(parameters);
+    
+        Assert.That(result.Success, Is.False);
+    }
 }

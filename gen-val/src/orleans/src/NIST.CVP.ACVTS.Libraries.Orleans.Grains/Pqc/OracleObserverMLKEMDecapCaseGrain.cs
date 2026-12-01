@@ -1,7 +1,9 @@
 ﻿using System.Threading.Tasks;
 using NIST.CVP.ACVTS.Libraries.Common;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ShaWrapper;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.PQC.MLKEM.Dispositions;
 using NIST.CVP.ACVTS.Libraries.Crypto.MLKEM;
+using NIST.CVP.ACVTS.Libraries.Crypto.MLKEM.Manipulators;
 using NIST.CVP.ACVTS.Libraries.Math;
 using NIST.CVP.ACVTS.Libraries.Math.Entropy;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.DispositionTypes;
@@ -43,9 +45,8 @@ public class OracleObserverMLKEMDecapCaseGrain : ObservableOracleGrainBase<MLKEM
 
         var seedM = _entropyProvider.GetEntropy(256).ToBytes(); // 32 bytes
         var result = mlkem.Encapsulate(_param.EncapsulationKey.ToBytes(), seedM);
-
-        var sharedKey = new BitString(result.K);
         var ciphertext = new BitString(result.c);
+        var dk = _param.DecapsulationKey;
         
         switch (_param.Disposition)
         {
@@ -57,28 +58,27 @@ public class OracleObserverMLKEMDecapCaseGrain : ObservableOracleGrainBase<MLKEM
                 // Flip the last bit in the ciphertext
                 ciphertext.Bits.Set(0, !ciphertext.Bits.Get(0));
                 break;
-        }
-
-        if (_param.Disposition == MLKEMDecapsulationDisposition.None)
-        {
-            await Notify(new MLKEMEncapsulationResult
-            {
-                Ciphertext = ciphertext,
-                SeedM = new BitString(seedM),
-                SharedKey = sharedKey
-            }); 
-        }
-        else
-        {
-            // If the disposition leads to implicit rejection, we need to pre-compute the implicit rejection shared key
-            var implicitRejectionResult = mlkem.Decapsulate(_param.DecapsulationKey.ToBytes(), ciphertext.ToBytes());
             
-            await Notify(new MLKEMEncapsulationResult
-            {
-                Ciphertext = ciphertext,
-                SeedM = new BitString(seedM),
-                SharedKey = new BitString(implicitRejectionResult.sharedKey)
-            });
+            case MLKEMDecapsulationDisposition.DecryptMPrimeMismatchOffByManyTerms:
+            case MLKEMDecapsulationDisposition.DecryptMPrimeMismatchOffByOneTermOffByOneValue:
+            case MLKEMDecapsulationDisposition.DecryptMPrimeMismatchOffByOneTerm:
+                var manipulator = new LargeEta1KeyManipulator(mlkem as MLKEM);
+                var manipulatorResult = manipulator.GenerateTestCaseWithErrors(_param.ParameterSet, _param.Disposition);
+                
+                dk = new BitString(manipulatorResult.dk);
+                ciphertext = new BitString(manipulatorResult.c);
+                break;
         }
+        
+        // If the disposition leads to implicit rejection, we need to pre-compute the implicit rejection shared key
+        var implicitRejectionResult = mlkem.Decapsulate(dk.ToBytes(), ciphertext.ToBytes());
+        
+        await Notify(new MLKEMEncapsulationResult
+        {
+            Ciphertext = ciphertext,
+            SeedM = new BitString(seedM),
+            SharedKey = new BitString(implicitRejectionResult.sharedKey),
+            DecapsulationKey = dk.GetDeepCopy()
+        });
     }
 }

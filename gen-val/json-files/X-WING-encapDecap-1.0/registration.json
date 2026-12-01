@@ -1,0 +1,11 @@
+{
+  "vsId": 42,
+  "algorithm": "X-WING",
+  "mode": "encapDecap",
+  "revision": "1.0",
+  "isSample": false,
+  "functions": [
+    "encapsulation",
+    "decapsulation"
+  ]
+}

@@ -4,13 +4,14 @@ using System.Numerics;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ShaWrapper;
 using NIST.CVP.ACVTS.Libraries.Crypto.Common.Hash.ShaWrapper.Helpers;
+using NIST.CVP.ACVTS.Libraries.Crypto.Common.XOF;
 using NIST.CVP.ACVTS.Libraries.Math;
 using NIST.CVP.ACVTS.Libraries.Math.Helpers;
 using NIST.CVP.ACVTS.Libraries.Math.LargeBitString;
 
 namespace NIST.CVP.ACVTS.Libraries.Crypto.SHA.NativeFastSha
 {
-    public class NativeFastShake : NativeFastKeccakBase, IShake
+    public class NativeFastShake : NativeFastKeccakBase, IShake, IXof
     {
         public HashFunction HashFunction
         {
@@ -23,6 +24,22 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.SHA.NativeFastSha
             }
         }
 
+        public XofFunction XofFunction
+        {
+            get
+            {
+                var hashFunction = HashFunction;
+                if (hashFunction.DigestSize == DigestSizes.d128)
+                {
+                    return XofFunction.SHAKE_128;
+                }
+                else
+                {
+                    return XofFunction.SHAKE_256;
+                }
+            }
+        }
+        
         private readonly int _bitLength;
         private BitString _cachedBits;
         private readonly BitString _endBits = new BitString("0F", 4, false);

@@ -12,6 +12,7 @@ namespace NIST.CVP.ACVTS.Libraries.Generation.MLKEM.EncapDecap.IntegrationTests.
 public class GenValTests : GenValTestsSingleRunnerBase
 {
     public override string Algorithm { get; } = "ML-KEM";
+
     public override string Mode { get; } = "encapDecap";
     public override string Revision { get; set; } = "FIPS203";
     

@@ -41,6 +41,19 @@ public class OracleObserverSLHDSASignatureCaseGrain :  ObservableOracleGrainBase
 
     protected override async Task DoWorkAsync()
     {
+        // pull back all the attribute values associated with the SLHDSA parameter set in use
+        var slhdsaParameterSetAttributes = AttributesHelper.GetParameterSetAttribute(_param.SlhdsaParameterSet);
+        
+        var testableEntropy = new TestableEntropyProvider(true);
+        var slhdsa = new Slhdsa(slhdsaParameterSetAttributes, _shaFactory, testableEntropy);       
+        
+        var SKSeed = _rand.GetRandomBitString(slhdsaParameterSetAttributes.N * 8).ToBytes();
+        var SKPrf = _rand.GetRandomBitString(slhdsaParameterSetAttributes.N * 8).ToBytes();
+        var PKSeed = _rand.GetRandomBitString(slhdsaParameterSetAttributes.N * 8).ToBytes();
+        
+        // generate the key pair that will be used for signing the message
+        var keyPair = slhdsa.SlhKeyGen(SKSeed, SKPrf, PKSeed);
+        
         // the message to be signed
         var message = _rand.GetRandomBitString(_param.MessageLength);
         
@@ -50,31 +63,27 @@ public class OracleObserverSLHDSASignatureCaseGrain :  ObservableOracleGrainBase
             context = _rand.GetRandomBitString(_param.ContextLength);
         }
         
-        // set up slh-dsa parameters object
-        var slhdsaParameterSetAttributes = AttributesHelper.GetParameterSetAttribute(_param.SlhdsaParameterSet);
-
         // for internal, we can use the random value directly
         // for external, we need to pass it through an entropy provider
         // we can set up both at the same time for all cases
         var additionalRandomness = _param.Deterministic ? new BitString(0) : _rand.GetRandomBitString(slhdsaParameterSetAttributes.N * 8);
-        var testableEntropy = new TestableEntropyProvider(true);
         testableEntropy.AddEntropy(additionalRandomness);
-        
-        var slhdsa = new Slhdsa(slhdsaParameterSetAttributes, _shaFactory, testableEntropy);
         
         // determine which signature path to use based on the test case/group parameters
         var signature = (_param.SignatureInterface, _param.PreHash) switch
         {
-            (SignatureInterface.Internal, _) => slhdsa.Sign(_param.PrivateKey.ToBytes(), message.ToBytes(), additionalRandomness.ToBytes()),
+            (SignatureInterface.Internal, _) => slhdsa.Sign(keyPair.PrivateKey.GetBytes(), message.ToBytes(), additionalRandomness.ToBytes()),
             
-            (SignatureInterface.External, PreHash.Pure) => slhdsa.ExternalSign(_param.PrivateKey.ToBytes(), message.ToBytes(), _param.Deterministic, context.ToBytes()),
-            (SignatureInterface.External, PreHash.PreHash) => slhdsa.ExternalPreHashSign(_param.PrivateKey.ToBytes(), message.ToBytes(), _param.Deterministic, context.ToBytes(), ShaAttributes.GetHashFunctionFromEnum(_param.HashFunction)),
+            (SignatureInterface.External, PreHash.Pure) => slhdsa.ExternalSign(keyPair.PrivateKey.GetBytes(), message.ToBytes(), _param.Deterministic, context.ToBytes()),
+            (SignatureInterface.External, PreHash.PreHash) => slhdsa.ExternalPreHashSign(keyPair.PrivateKey.GetBytes(), message.ToBytes(), _param.Deterministic, context.ToBytes(), ShaAttributes.GetHashFunctionFromEnum(_param.HashFunction)),
             
             (_, _) => throw new ArgumentException("Invalid combination of parameters for SLH-DSA")
         };
         
         await Notify(new SLHDSASignatureResult
         {
+            PublicKey = new BitString(keyPair.PublicKey.GetBytes()),
+            PrivateKey = new BitString(keyPair.PrivateKey.GetBytes()),
             AdditionalRandomness = !_param.Deterministic ? additionalRandomness : null,      // Only used for non-deterministic
             Context = _param.SignatureInterface == SignatureInterface.External ? context : null,    // Only used for external
             Message = message,
