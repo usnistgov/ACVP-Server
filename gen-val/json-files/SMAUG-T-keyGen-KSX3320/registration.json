@@ -1,0 +1,13 @@
+{
+  "vsId": 42,
+  "algorithm": "SMAUG-T",
+  "mode": "keyGen",
+  "revision": "KSX3320",
+  "isSample": false,
+  "parameterSets": [
+    "SMAUG-T-MODE-1",
+    "SMAUG-T-MODE-3",
+    "SMAUG-T-MODE-5",
+    "SMAUG-T-MODE-T"
+  ]
+}

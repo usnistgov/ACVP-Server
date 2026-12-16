@@ -1,0 +1,19 @@
+{
+  "vsId": 42,
+  "algorithm": "SMAUG-T",
+  "mode": "encapDecap",
+  "revision": "KSX3320",
+  "isSample": true,
+  "parameterSets": [
+    "SMAUG-T-MODE-1",
+    "SMAUG-T-MODE-3",
+    "SMAUG-T-MODE-5",
+    "SMAUG-T-MODE-T"
+  ],
+  "functions": [
+    "encapsulation",
+    "decapsulation",
+    "encapsulationKeyCheck",
+    "decapsulationKeyCheck"
+  ]
+}
