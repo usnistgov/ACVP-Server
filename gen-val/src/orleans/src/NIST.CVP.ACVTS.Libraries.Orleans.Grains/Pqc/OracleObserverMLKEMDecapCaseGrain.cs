@@ -62,11 +62,18 @@ public class OracleObserverMLKEMDecapCaseGrain : ObservableOracleGrainBase<MLKEM
             case MLKEMDecapsulationDisposition.DecryptMPrimeMismatchOffByManyTerms:
             case MLKEMDecapsulationDisposition.DecryptMPrimeMismatchOffByOneTermOffByOneValue:
             case MLKEMDecapsulationDisposition.DecryptMPrimeMismatchOffByOneTerm:
-                var manipulator = new LargeEta1KeyManipulator(mlkem as MLKEM);
-                var manipulatorResult = manipulator.GenerateTestCaseWithErrors(_param.ParameterSet, _param.Disposition);
+                var dmpmManipulator = new LargeEta1KeyManipulator(mlkem as MLKEM);
+                var dmpmResult = dmpmManipulator.GenerateTestCaseWithErrors(_param.ParameterSet, _param.Disposition);
                 
-                dk = new BitString(manipulatorResult.dk);
-                ciphertext = new BitString(manipulatorResult.c);
+                dk = new BitString(dmpmResult.dk);
+                ciphertext = new BitString(dmpmResult.c);
+                break;
+            
+            case MLKEMDecapsulationDisposition.DecryptPassDecapsulationFail:
+                var dpdfManipulator = new DecryptPassDecapFailCiphertextManipulator(mlkem as MLKEM);
+                var dpdfResult = dpdfManipulator.ManipulateCiphertext(dk.ToBytes(), result.c);
+
+                ciphertext = new BitString(dpdfResult);
                 break;
         }
         

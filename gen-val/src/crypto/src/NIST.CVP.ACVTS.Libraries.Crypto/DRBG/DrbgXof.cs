@@ -50,7 +50,8 @@ public class DrbgXof
         
         _xof.Init();
         
-        // Encode(S, alpha, n) = entropyInput || additionalInput || (1 * 85 + additionalInput.BitLength / 8)
+        // Encode(S, alpha, n) = v || entropyInput || additionalInput || (1 * 85 + additionalInput.BitLength / 8)
+        _xof.Absorb(_v, _v.Length * 8);
         _xof.Absorb(seedMaterial.ToBytes(), seedMaterial.BitLength);
         _xof.Absorb(additionalInput.ToBytes(), additionalInput.BitLength);
         _xof.Absorb([(byte)(1 * 85 + additionalInput.ByteLength)], 8);
