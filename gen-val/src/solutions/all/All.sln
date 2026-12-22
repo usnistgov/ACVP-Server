@@ -359,6 +359,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NIST.CVP.ACVTS.Libraries.Cr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NIST.CVP.ACVTS.Libraries.Crypto.MLKEM.Tests", "..\..\crypto\test\NIST.CVP.ACVTS.Libraries.Crypto.MLKEM.Tests\NIST.CVP.ACVTS.Libraries.Crypto.MLKEM.Tests.csproj", "{ECA77666-6DC6-40F1-A92E-A32E7AF470AD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NIST.CVP.ACVTS.Libraries.Crypto.SMAUGT.Tests", "..\..\crypto\test\NIST.CVP.ACVTS.Libraries.Crypto.SMAUGT.Tests\NIST.CVP.ACVTS.Libraries.Crypto.SMAUGT.Tests.csproj", "{EE6ABA27-7720-4B56-A6CC-449108D0B92C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NIST.CVP.ACVTS.Libraries.Generation.SMAUGT.KeyGen.IntegrationTests", "..\..\generation\test\NIST.CVP.ACVTS.Libraries.Generation.SMAUGT.KeyGen.IntegrationTests\NIST.CVP.ACVTS.Libraries.Generation.SMAUGT.KeyGen.IntegrationTests.csproj", "{E5D21E26-2B65-441C-8F42-A4414D60CAEF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NIST.CVP.ACVTS.Libraries.Generation.SMAUGT.EncapDecap.IntegrationTests", "..\..\generation\test\NIST.CVP.ACVTS.Libraries.Generation.SMAUGT.EncapDecap.IntegrationTests\NIST.CVP.ACVTS.Libraries.Generation.SMAUGT.EncapDecap.IntegrationTests.csproj", "{94B2FB54-9FA6-4268-8578-6619937362A1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -1029,6 +1035,18 @@ Global
 		{ECA77666-6DC6-40F1-A92E-A32E7AF470AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ECA77666-6DC6-40F1-A92E-A32E7AF470AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ECA77666-6DC6-40F1-A92E-A32E7AF470AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE6ABA27-7720-4B56-A6CC-449108D0B92C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE6ABA27-7720-4B56-A6CC-449108D0B92C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE6ABA27-7720-4B56-A6CC-449108D0B92C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE6ABA27-7720-4B56-A6CC-449108D0B92C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5D21E26-2B65-441C-8F42-A4414D60CAEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5D21E26-2B65-441C-8F42-A4414D60CAEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5D21E26-2B65-441C-8F42-A4414D60CAEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5D21E26-2B65-441C-8F42-A4414D60CAEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94B2FB54-9FA6-4268-8578-6619937362A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94B2FB54-9FA6-4268-8578-6619937362A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94B2FB54-9FA6-4268-8578-6619937362A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94B2FB54-9FA6-4268-8578-6619937362A1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1207,6 +1225,9 @@ Global
 		{F1402B15-E679-4228-BD38-CAFAB4F336A2} = {3C313600-95EB-4ACA-A8C1-2E7B21284443}
 		{278DFC04-9EBF-470D-A36C-257CED20BFCA} = {A63BBC4A-ADDF-46CA-A28C-47CF83DFE7D2}
 		{ECA77666-6DC6-40F1-A92E-A32E7AF470AD} = {A63BBC4A-ADDF-46CA-A28C-47CF83DFE7D2}
+		{EE6ABA27-7720-4B56-A6CC-449108D0B92C} = {A63BBC4A-ADDF-46CA-A28C-47CF83DFE7D2}
+		{E5D21E26-2B65-441C-8F42-A4414D60CAEF} = {3C313600-95EB-4ACA-A8C1-2E7B21284443}
+		{94B2FB54-9FA6-4268-8578-6619937362A1} = {3C313600-95EB-4ACA-A8C1-2E7B21284443}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3F781EC4-A553-4391-9FED-162CD368CC37}

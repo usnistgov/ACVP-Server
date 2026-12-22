@@ -5,11 +5,13 @@ using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.ML_DSA;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.ML_KEM;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.X_WING;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.SLH_DSA;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ParameterTypes.SMAUG_T;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.ML_DSA;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.ML_KEM;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.X_WING;
 using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.SLH_DSA;
+using NIST.CVP.ACVTS.Libraries.Oracle.Abstractions.ResultTypes.SMAUG_T;
 using NIST.CVP.ACVTS.Libraries.Orleans.Grains.Interfaces.Pqc;
 
 namespace NIST.CVP.ACVTS.Libraries.Crypto.Oracle;
@@ -102,6 +104,76 @@ public partial class Oracle
     {
         var observableGrain =
             await GetObserverGrain<IOracleObserverMLKEMDecapKeyCheckCaseGrain, MLKEMKeyPairResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+
+        return await observableGrain.ObserveUntilResult();
+    }
+
+    // SMAUG-T KeyGen
+    /// <summary>
+    /// A SMAUG-T key pair with its seeds and HWT rejection counts, from OracleObserverSMAUGTKeyCaseGrain
+    /// </summary>
+    /// <param name="param">Parameter set, and the HWT path the key generation must go through if any</param>
+    public async Task<SMAUGTKeyPairResult> GetSMAUGTKeyCaseAsync(SMAUGTKeyGenParameters param)
+    {
+        var observableGrain =
+            await GetObserverGrain<IOracleObserverSMAUGTKeyCaseGrain, SMAUGTKeyPairResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+
+        return await observableGrain.ObserveUntilResult();
+    }
+
+    // SMAUG-T EncapDecap
+    /// <summary>
+    /// An encapsulation of a random message under the given ek, from OracleObserverSMAUGTEncapCaseGrain
+    /// </summary>
+    /// <param name="param">Parameter set and encapsulation key</param>
+    public async Task<SMAUGTEncapsulationResult> GetSMAUGTEncapCaseAsync(SMAUGTEncapsulationParameters param)
+    {
+        var observableGrain =
+            await GetObserverGrain<IOracleObserverSMAUGTEncapCaseGrain, SMAUGTEncapsulationResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+
+        return await observableGrain.ObserveUntilResult();
+    }
+
+    /// <summary>
+    /// A decapsulation case of the requested disposition with its expected shared key, from
+    /// OracleObserverSMAUGTDecapCaseGrain
+    /// </summary>
+    /// <param name="param">Parameter set, key pair and disposition</param>
+    public async Task<SMAUGTEncapsulationResult> GetSMAUGTDecapCaseAsync(SMAUGTDecapsulationParameters param)
+    {
+        var observableGrain =
+            await GetObserverGrain<IOracleObserverSMAUGTDecapCaseGrain, SMAUGTEncapsulationResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+
+        return await observableGrain.ObserveUntilResult();
+    }
+
+    /// <summary>
+    /// A key pair whose ek passes or fails the encapsulation key check as requested, from
+    /// OracleObserverSMAUGTEncapKeyCheckCaseGrain
+    /// </summary>
+    /// <param name="param">Parameter set, disposition and, for a wrong length, the direction</param>
+    public async Task<SMAUGTKeyPairResult> GetSMAUGTEncapKeyCheckCaseAsync(SMAUGTKeyGenParameters param)
+    {
+        var observableGrain =
+            await GetObserverGrain<IOracleObserverSMAUGTEncapKeyCheckCaseGrain, SMAUGTKeyPairResult>();
+        await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
+
+        return await observableGrain.ObserveUntilResult();
+    }
+
+    /// <summary>
+    /// A key pair whose dk passes or fails the decapsulation key check as requested, from
+    /// OracleObserverSMAUGTDecapKeyCheckCaseGrain
+    /// </summary>
+    /// <param name="param">Parameter set, disposition and, for a wrong length, the direction</param>
+    public async Task<SMAUGTKeyPairResult> GetSMAUGTDecapKeyCheckCaseAsync(SMAUGTKeyGenParameters param)
+    {
+        var observableGrain =
+            await GetObserverGrain<IOracleObserverSMAUGTDecapKeyCheckCaseGrain, SMAUGTKeyPairResult>();
         await GrainInvokeRetryWrapper.WrapGrainCall(observableGrain.Grain.BeginWorkAsync, param, LoadSheddingRetries);
 
         return await observableGrain.ObserveUntilResult();

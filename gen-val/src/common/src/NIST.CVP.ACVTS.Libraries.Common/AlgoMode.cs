@@ -315,6 +315,10 @@ namespace NIST.CVP.ACVTS.Libraries.Common
         SLH_DSA_SigGen_FIPS205_tr1,
         [EnumMember(Value = "SLH-DSA-SigVer-FIPS205-tr1")]
         SLH_DSA_SigVer_FIPS205_tr1,
+        [EnumMember(Value = "SMAUG-T-KeyGen-KSX3320")]
+        SMAUG_T_KeyGen_KSX3320,
+        [EnumMember(Value = "SMAUG-T-EncapDecap-KSX3320")]
+        SMAUG_T_EncapDecap_KSX3320,
         [EnumMember(Value = "SHA-1-1.0")]
         SHA_1_v1_0,
         [EnumMember(Value = "SHA2-224-1.0")]
