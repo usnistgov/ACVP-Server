@@ -51,9 +51,9 @@ namespace NIST.CVP.ACVTS.Libraries.Crypto.SHA
         public static BitString Bytepad(BitString input, BitString w)
         {
             var z = BitString.ConcatenateBits(LeftEncode(w), input);
-            while (z.BitLength % 8 != 0)
+            if (z.BitLength % 8 != 0)
             {
-                z = BitString.ConcatenateBits(z, BitString.Zero());
+                z = SafeConcatenation(z, BitString.Zeroes(8 - z.BitLength % 8));
             }
             while ((z.BitLength / 8) % w.ToPositiveBigInteger() != 0)
             {
